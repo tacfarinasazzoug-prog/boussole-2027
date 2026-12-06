@@ -138,6 +138,10 @@ th{font-variant:small-caps;color:var(--doux);font-weight:600}
 .bilan{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .bilan span{border-radius:20px;padding:3px 12px;font-size:15px;color:var(--blanc)}
 @media (max-width:600px){.form{grid-template-columns:1fr}}
+body::after{content:"By Tac";position:fixed;right:4vw;bottom:4vh;z-index:0;pointer-events:none;font-family:var(--titre);font-style:italic;font-weight:700;
+  font-size:clamp(90px,16vw,220px);color:var(--bleu);opacity:.045;transform:rotate(-12deg);white-space:nowrap;letter-spacing:.02em}
+header,main,footer{position:relative;z-index:1}
+.signature{font-family:var(--titre);font-style:italic;color:var(--or);font-size:16px;letter-spacing:.06em}
 footer{max-width:980px;margin:0 auto;padding:4px 16px 30px;text-align:center;font-size:15px;color:var(--doux)}
 </style>
 </head>
@@ -374,7 +378,7 @@ function impact(){
 /* ---------- rendu ---------- */
 function render(){
   $("#titre").textContent = T("title"); $("#tag").textContent = T("tag");
-  $("#pied").innerHTML = `${esc(T("disc"))}<br>${esc(T("priv"))}<br>Prototype · 6/12/2026`;
+  $("#pied").innerHTML = `${esc(T("disc"))}<br>${esc(T("priv"))}<br><span class="signature">By Tac</span>`;
   let h;
   if (st.view==="home") h = home();
   else if (st.view==="quiz") h = st.step<0 ? quizIntro() : st.step<AXES.length ? question(st.step) : results();
