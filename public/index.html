@@ -147,6 +147,7 @@ th{font-variant:small-caps;color:var(--doux);font-weight:600}
 .statsNote{font-size:13px;margin:4px 0 10px}.lienBtn{background:none;border:0;padding:0;color:var(--bleu);text-decoration:underline;cursor:pointer;font:inherit}
 .compteur{font-family:var(--titre);font-weight:700;color:var(--bleu);font-size:19px;margin:6px 0 2px}
 .hero .encore{font-size:14px;line-height:1.45;margin-top:2px;opacity:.9}
+footer .privee{font-size:12.5px;opacity:.75}
 footer .compteur{font-size:16px;display:block}
 [data-cnt][hidden]{display:none!important}
 .immob{font-size:14px;color:var(--doux);border:1px dashed var(--or);border-radius:10px;padding:6px 12px;margin:8px 0}.immob summary{cursor:pointer;font-style:italic}.immob ul{margin:6px 0;padding-inline-start:18px}
@@ -281,7 +282,7 @@ voicesReady();
 const QL = ax => (window.QT && QT[ax.id] && (QT[ax.id][st.lang] || (st.lang==="vls" && QT[ax.id].nl))) || (st.lang==="fr" ? ax.d.fr.q : st.lang==="en" ? ax.d.en.q : "");
 /* ---------- vues ---------- */
 function home(){
-  return `<div class="hero"><div><div class="devise">Liberté · Égalité · Fraternité</div><h1>${esc(T("title"))}</h1><p>${esc(T("tag"))}</p><p class="note">${esc(T("priv"))}</p><p class="compteur" data-cnt></p><p class="note encore">${esc(T("again"))}</p></div>${JETON}</div>
+  return `<div class="hero"><div><div class="devise">Liberté · Égalité · Fraternité</div><h1>${esc(T("title"))}</h1><p>${esc(T("tag"))}</p><p class="compteur" data-cnt></p><p class="note encore">${esc(T("again"))}</p></div>${JETON}</div>
   <div class="tuiles">
    ${[["quiz","m_quiz","m_quiz_d","une"],["impact","m_impact","m_impact_d",""],["cands","m_cands","m_cands_d",""],["method","m_method","m_method_d",""]]
      .map(([v,a,b,c])=>`<button class="tuile ${c}" data-go="${v}">${ICON[v]}<div><b>${esc(T(a))}</b><span>${esc(T(b))}</span></div></button>`).join("")}
@@ -428,7 +429,7 @@ function impact(){
 /* ---------- rendu ---------- */
 function render(){
   $("#titre").textContent = T("title"); $("#tag").textContent = T("tag");
-  $("#pied").innerHTML = `<span class="compteur" data-cnt></span>${esc(T("disc"))}<br>${esc(T("priv"))}<br><span class="signature">By Tac</span>`;
+  $("#pied").innerHTML = `<span class="compteur" data-cnt></span>${esc(T("disc"))}<br><span class="privee">${esc(T("priv"))}</span><br><span class="signature">By Tac</span>`;
   let h;
   if (st.view==="home") h = home();
   else if (st.view==="quiz") h = st.step<0 ? quizIntro() : st.step<AXES.length ? question(st.step) : results();
