@@ -89,6 +89,7 @@ h1{font-size:clamp(34px,6.4vw,54px)} h2{font-size:clamp(26px,4.8vw,38px)} h3{fon
 .crans7 i{width:2px;height:10px;background:var(--or)} .crans7 i.mil{height:14px;background:var(--bleu)}
 .lecture{text-align:center;font-family:var(--titre);font-size:19px;color:var(--bleu);margin:8px 0 0;min-height:1.4em}
 .jaugeRep.vierge .lecture{color:var(--doux);font-family:var(--texte);font-size:16px;font-style:italic}
+.statut{background:#fff6dd;border:1px solid var(--or);border-radius:10px;padding:8px 12px;font-size:15px}
 .vote{margin-top:6px;font-size:14px;color:var(--doux);border-inline-start:3px solid var(--or);padding-inline-start:8px}
 .vote.ecart{color:#7a1f1f;border-color:var(--rouge);background:#fbeeee}
 @media (max-width:600px){.hero{grid-template-columns:1fr}.jeton{max-width:200px}.tuiles{grid-template-columns:1fr}}
@@ -138,6 +139,7 @@ table{width:100%;border-collapse:collapse;font-size:16px;margin-top:8px}
 th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--papier2);vertical-align:top}
 th{font-variant:small-caps;color:var(--doux);font-weight:600}
 .val{display:inline-block;min-width:36px;text-align:center;font-weight:600;border-radius:10px;padding:0 6px;background:var(--papier)}
+.immob{font-size:14px;color:var(--doux);border:1px dashed var(--or);border-radius:10px;padding:6px 12px;margin:8px 0}.immob summary{cursor:pointer;font-style:italic}.immob ul{margin:6px 0;padding-inline-start:18px}
 .extreme{border-inline-start:5px solid var(--rouge);background:#fbeeee;padding:10px 14px;font-size:16px;margin:8px 0}
 .justice h4{font-family:var(--titre);font-size:20px;margin:16px 0 4px;color:var(--bleu)}
 .justice ul{margin:4px 0;padding-inline-start:22px}
@@ -188,6 +190,7 @@ footer{max-width:980px;margin:0 auto;padding:4px 16px 30px;text-align:center;fon
 <script src="data2.js"></script>
 <script src="data3.js"></script>
 <script src="data4.js"></script>
+<script src="data5.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -330,18 +333,20 @@ function fiche(c, withAnswers){
   const rows = AXES.map(a => { const u=st.ans[a.id], p=c.pos[a.id], t=L(a.t);
     const f = v => { if(v===undefined||v===null) return "—"; const a=Math.min(3,Math.round(Math.abs(v))); return a===0?esc(T("s0")):(v<0?"◀ ":"")+esc(T("s"+a))+(v>0?" ▶":""); };
     return `<tr><td><b>${esc(t[0])}</b></td>${withAnswers?`<td><span class="val">${f(u)}</span></td>`:""}<td><span class="val">${p&&p[0]!==null?f(p[0]*1.5):"—"}</span></td><td>${p?esc(D(p[1]))+SRCL(p[2])+(p[3]?`<div class="vote${p[3].gap?" ecart":""}">${p[3].gap?"⚠ ":"🗳 "}${esc(D(p[3]))}${SRCL(p[3].url)}</div>`:""):`<span class="note">${esc(T("unk"))}</span>`}</td></tr>`; }).join("");
-  return `<p><b>${esc(T("prog"))} :</b> ${esc(D(c.prog))}${SRCL(c.prog.url)}</p>
+  return `${c.status?`<p class="statut">🗳 ${esc(D(c.status))}${SRCL(c.status.url)}</p>`:""}<p><b>${esc(T("prog"))} :</b> ${esc(D(c.prog))}${SRCL(c.prog.url)}</p>
    <table class="stack"><thead><tr><th></th>${withAnswers?`<th>${esc(T("you"))}</th>`:""}<th>${esc(T("cand"))}</th><th></th></tr></thead><tbody>${rows}</tbody></table>
    <p><b>${esc(T("parl"))} :</b> ${esc(D(c.parl))}${SRCL(c.parl.url)}</p>${justice(c)}`;
 }
 
 function results(){
   const answered = AXES.filter(a => st.ans[a.id]!==undefined && st.ans[a.id]!==null).length;
-  const ok = r => r.n >= Math.max(2, Math.ceil(answered*0.3));
+  const ok = r => r.n >= Math.max(2, Math.ceil(answered*0.4));
   const res = compute().sort((a,b)=>(ok(b)-ok(a))||((b.pct??-1)-(a.pct??-1)));
   const ext = AXES.filter(a => Math.abs(st.ans[a.id]??0)===3 && CANDIDATES.filter(c=>c.pos[a.id]&&c.pos[a.id][0]!==null).length>=2);
   return `<div class="carte"><span class="etiq">${esc(T("m_quiz"))}</span><h2>${esc(T("res"))}</h2>
   ${ext.map(a=>{const d=D(a.d);return `<div class="extreme"><b>${esc(L(a.t)[0])}</b> — ${esc(T("extreme2"))} <i>${esc(st.ans[a.id]<0?d.xl:d.xr)}</i></div>`}).join("")}
+  ${(()=>{const n0=AXES.filter(a=>st.ans[a.id]===0).length; if(answered<8||n0/answered<0.6) return ""; const I=window.IMMOBILISME;
+    return `<details class="immob"><summary>${esc(D(I.sum))}</summary><p>${esc(D(I.intro))}</p><ul>${I.items.map(([x,u])=>`<li>${esc(D(x))}${SRCL(u)}</li>`).join("")}</ul><p>${esc(D(I.end))}</p></details>`;})()}
   ${res.map((r,k)=>`<article class="cand"><div class="candTete"><div class="pion" aria-hidden="true">${esc(ini(r.c.name))}</div>
     <div><span class="rang">#${k+1}</span><h3 style="margin:0">${esc(r.c.name)}</h3><span class="note">${esc(r.c.party)}</span></div>
     <div class="score"><b>${ok(r)&&r.pct!==null?r.pct+" %":"—"}</b><span class="note">${esc(T("match"))}</span></div></div>
@@ -383,7 +388,7 @@ function impact(){
   if (st.shown){
     const list = st.who==="all" ? CANDIDATES : CANDIDATES.filter(c=>c.id===st.who);
     out = list.map(c => {
-      const eff = IMPACT[c.id](st.prof).filter(Boolean);
+      const eff = (IMPACT[c.id]||(()=>[]))(st.prof).filter(Boolean);
       const n = s => eff.filter(e=>e[1]===s).length;
       const body = cats.map(([k,lab]) => { const e = eff.filter(x=>x[0]===k); if(!e.length) return (k==="min"&&st.prof.min.length)?`<div class="cat">${esc(T(lab))}</div><p class="note">${esc(T("min_noMeasure"))}</p>`:"";
         return `<div class="cat">${esc(T(lab))}</div>${e.map(([,s,txt,u])=>`<div class="effet ${s>0?"p":s<0?"m":"n"}"><i title="${esc(T(s>0?"e_pos":s<0?"e_neg":"e_neu"))}">${s>0?"+":s<0?"−":"="}</i><div>${esc(D(txt))}${SRCL(u)}</div></div>`).join("")}`; }).join("");
