@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Statistiques privées — Boussole 2027</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/literata@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/literata@5/600.css">
+<style>
+:root{--bleu:#13235b;--rouge:#c1272d;--or:#b8923a;--papier:#f6efdf;--papier2:#e9dfc6;--blanc:#fffdf6;--doux:#6b5f4c;
+ --c0:#1d5c57;--c1:#4f8f88;--c2:#a6cdc7;--c3:#ddd5c3;--c4:#e9c98f;--c5:#c9913a;--c6:#87591a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papier);color:#1f1a14;font-family:"Literata",Georgia,serif;font-size:16px}
+header{border-top:6px solid;border-image:linear-gradient(90deg,var(--bleu) 33%,var(--blanc) 33% 66%,var(--rouge) 66%) 1;padding:18px 4vw 8px}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;color:var(--bleu);margin:.2em 0}
+h1{font-size:32px} h2{font-size:24px;margin-top:28px;border-bottom:1px solid var(--papier2);padding-bottom:4px}
+main{padding:0 4vw 60px;max-width:1100px}
+.carte{background:var(--blanc);border:1px solid var(--papier2);border-radius:10px;padding:16px 18px;margin:12px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.kpi{background:var(--blanc);border:1px solid var(--papier2);border-radius:10px;padding:14px}
+.kpi b{display:block;font-family:"Cormorant Garamond",serif;font-size:36px;color:var(--bleu);line-height:1}
+.kpi span{color:var(--doux);font-size:14px}
+input,button,select{font:inherit;padding:9px 12px;border-radius:6px;border:1px solid var(--or)}
+button{background:var(--bleu);color:var(--blanc);border:0;cursor:pointer}
+.barre{display:grid;grid-template-columns:minmax(120px,220px) 1fr 70px;gap:10px;align-items:center;margin:5px 0;font-size:15px}
+.piste{background:var(--papier);border-radius:4px;height:16px;overflow:hidden}
+.piste i{display:block;height:100%;background:var(--bleu)}
+.pile{display:flex;height:20px;border-radius:4px;overflow:hidden;background:var(--papier)}
+.pile i{display:block;height:100%}
+.legende{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--doux);margin:6px 0 10px}
+.legende i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-inline-end:4px;vertical-align:-1px}
+.axe{display:grid;grid-template-columns:minmax(140px,240px) 1fr 120px;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.note{color:var(--doux);font-size:14px}
+.err{color:var(--rouge)}
+.jours{display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:1px solid var(--papier2);padding-top:6px}
+.jours div{flex:1;background:var(--bleu);min-width:3px;border-radius:2px 2px 0 0;position:relative}
+.jours div.s{background:#c9d2ea}
+@media (max-width:640px){.barre,.axe{grid-template-columns:1fr 60px}.barre .piste,.axe .pile{grid-column:1/-1;order:3}}
+</style>
+</head>
+<body>
+<header><h1>Statistiques privées</h1><p class="note">Boussole présidentielle 2027 — données anonymes et agrégées, visibles uniquement avec votre clé.</p></header>
+<main>
+ <form id="f" class="carte">
+  <label for="k">Clé d'accès</label><br>
+  <input id="k" type="password" autocomplete="current-password" style="width:min(420px,100%)" required>
+  <button type="submit">Afficher</button>
+  <label style="margin-inline-start:10px"><input type="checkbox" id="mem"> Se souvenir sur cet appareil</label>
+  <p id="msg" class="note"></p>
+ </form>
+ <div id="out" hidden></div>
+</main>
+<script src="data.js"></script>
+<script src="data2.js"></script>
+<script src="data3.js"></script>
+<script src="data4.js"></script>
+<script src="data5.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const COL = ["--c0","--c1","--c2","--c3","--c4","--c5","--c6"];
+const LBL = ["Tout à fait ◀","Plutôt ◀","Un peu ◀","Partagé","Un peu ▶","Plutôt ▶","Tout à fait ▶"];
+const axName = id => { const a = (window.AXES||[]).find(x => x.id === id); return a ? a.t.fr : [id, "", ""]; };
+const candName = id => { const c = (window.CANDIDATES||[]).find(x => x.id === id); return c ? c.name : id; };
+const langName = id => { const l = (window.LANGS||[]).find(x => x[0] === id); return l ? l[1] : id; };
+const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+
+function store(k){ try{ $("#mem").checked ? localStorage.setItem("bStatsKey", k) : (localStorage.removeItem("bStatsKey"), sessionStorage.setItem("bStatsKey", k)); }catch(e){} }
+function saved(){ try{ return localStorage.getItem("bStatsKey") || sessionStorage.getItem("bStatsKey"); }catch(e){ return null; } }
+
+async function load(k){
+  $("#msg").textContent = "Chargement…"; $("#msg").className = "note";
+  try{
+    const r = await fetch("/api/stats", { headers: { authorization: "Bearer " + k }, cache: "no-store" });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { $("#msg").textContent = j.error || ("Erreur " + r.status); $("#msg").className = "err"; return; }
+    store(k); $("#msg").textContent = "Mis à jour : " + new Date(j.generated).toLocaleString("fr-FR"); draw(j.days);
+  }catch(e){ $("#msg").textContent = "Impossible de joindre le serveur."; $("#msg").className = "err"; }
+}
+
+function merge(days, from){
+  const T = { start:0, done:0, lang:{}, top:{}, ax:{}, imp:{}, neutralHeavy:0 };
+  const add = (o, src) => { for (const [k,v] of Object.entries(src||{})) o[k] = (o[k]||0) + v; };
+  for (const [d, a] of Object.entries(days)) { if (from && d < from) continue;
+    T.start += a.start||0; T.done += a.done||0; T.neutralHeavy += a.neutralHeavy||0;
+    add(T.lang, a.lang); add(T.top, a.top);
+    for (const [id, h] of Object.entries(a.ax||{})) { T.ax[id] ||= {}; add(T.ax[id], h); }
+    for (const [id, h] of Object.entries(a.imp||{})) { T.imp[id] ||= {}; add(T.imp[id], h); } }
+  return T;
+}
+
+function barres(obj, nameOf, total){
+  const rows = Object.entries(obj).sort((a,b) => b[1]-a[1]);
+  if (!rows.length) return '<p class="note">Pas encore de données.</p>';
+  const max = rows[0][1];
+  return rows.map(([k,v]) => `<div class="barre"><span>${esc(nameOf(k))}</span><div class="piste"><i style="width:${pct(v,max)}%"></i></div><span>${v} · ${pct(v,total)} %</span></div>`).join("");
+}
+
+let DAYS = {};
+function draw(days){
+  DAYS = days || {};
+  const from = $("#per") ? $("#per").value : "";
+  const T = merge(DAYS, from);
+  const dates = Object.keys(DAYS).sort();
+  const last = dates.slice(-60);
+  const maxD = Math.max(1, ...last.map(d => DAYS[d].start||0));
+  const axes = Object.entries(T.ax).map(([id,h]) => {
+    const n = Object.values(h).reduce((s,v)=>s+v,0), counts = [-3,-2,-1,0,1,2,3].map(v => h[String(v)]||0), answered = counts.reduce((s,v)=>s+v,0);
+    const mean = answered ? counts.reduce((s,c,i)=>s+c*(i-3),0)/answered : 0;
+    return { id, n, counts, answered, mean, nul: h["null"]||0, imp3: (T.imp[id]||{})["3"]||0 };
+  }).sort((a,b) => Math.abs(b.mean)-Math.abs(a.mean));
+  $("#out").hidden = false;
+  $("#out").innerHTML = `
+   <div class="carte"><label for="per">Période :</label>
+    <select id="per"><option value="">Depuis le début</option>
+     ${[7,30,90].map(n => { const d = new Date(Date.now()-n*864e5).toISOString().slice(0,10); return `<option value="${d}" ${from===d?"selected":""}>${n} derniers jours</option>`; }).join("")}
+    </select> <button id="maj" type="button">Actualiser</button> <button id="csv" type="button">Exporter (CSV)</button></div>
+   <div class="kpis">
+    <div class="kpi"><b>${T.start}</b><span>questionnaires commencés</span></div>
+    <div class="kpi"><b>${T.done}</b><span>questionnaires terminés</span></div>
+    <div class="kpi"><b>${pct(T.done,T.start)} %</b><span>taux de complétion</span></div>
+    <div class="kpi"><b>${pct(T.neutralHeavy,T.done)} %</b><span>« partagés » sur la plupart des questions</span></div>
+   </div>
+   <h2>Participants par jour (60 derniers jours)</h2>
+   <div class="carte"><div class="jours">${last.map(d => `<div class="s" title="${d} : ${DAYS[d].start||0} commencés, ${DAYS[d].done||0} terminés" style="height:${pct(DAYS[d].start||0,maxD)}%"><div title="${d} : ${DAYS[d].done||0} terminés" style="position:absolute;bottom:0;left:0;right:0;height:${pct(DAYS[d].done||0,DAYS[d].start||1)}%"></div></div>`).join("") || '<p class="note">Pas encore de données.</p>'}</div>
+    <div class="legende"><span><i style="background:#c9d2ea"></i>commencés</span><span><i style="background:var(--bleu)"></i>terminés</span>${last.length?`<span>${esc(last[0])} → ${esc(last[last.length-1])}</span>`:""}</div></div>
+   <h2>Candidat arrivé en tête</h2><div class="carte">${barres(T.top, candName, T.done)}</div>
+   <h2>Langue utilisée</h2><div class="carte">${barres(T.lang, langName, T.start)}</div>
+   <h2>Réponses par question</h2>
+   <div class="carte"><div class="legende">${LBL.map((l,i)=>`<span><i style="background:var(${COL[i]})"></i>${l}</span>`).join("")}</div>
+    <p class="note">Triées de la plus tranchée à la plus partagée. ◀ = pôle gauche de la question, ▶ = pôle droit (indiqués sous chaque barre).</p>
+    ${axes.map(a => { const t = axName(a.id); return `<div class="axe"><span><b>${esc(t[0])}</b><br><span class="note">◀ ${esc(t[1])}<br>▶ ${esc(t[2])}</span></span>
+      <div class="pile" title="${a.counts.map((c,i)=>LBL[i]+" : "+c).join(" · ")}">${a.counts.map((c,i)=>`<i style="width:${pct(c,a.answered)}%;background:var(${COL[i]})"></i>`).join("")}</div>
+      <span class="note">${a.answered} rép.<br>${a.nul} sans avis<br>${pct(a.imp3,a.answered)} % « très important »</span></div>`; }).join("") || '<p class="note">Pas encore de données.</p>'}
+   </div>
+   <p class="note">Aucune donnée individuelle n'est conservée : chaque questionnaire terminé incrémente seulement des compteurs par jour. Les chiffres peuvent inclure des envois automatisés ; ils ne constituent pas un sondage représentatif.</p>`;
+  $("#per").onchange = () => draw(DAYS);
+  $("#maj").onclick = () => { const k = saved(); if (k) load(k); };
+  $("#csv").onclick = () => {
+    const rows = [["date","commences","termines"]].concat(dates.map(d => [d, DAYS[d].start||0, DAYS[d].done||0]));
+    rows.push([]); rows.push(["question","tout_a_fait_gauche","plutot_gauche","un_peu_gauche","partage","un_peu_droite","plutot_droite","tout_a_fait_droite","sans_avis"]);
+    axes.forEach(a => rows.push([axName(a.id)[0], ...a.counts, a.nul]));
+    rows.push([]); rows.push(["candidat_en_tete","nombre"]); Object.entries(T.top).forEach(([k,v]) => rows.push([candName(k), v]));
+    const blob = new Blob(["﻿" + rows.map(r => r.map(x => `"${String(x).replace(/"/g,'""')}"`).join(";")).join("\n")], { type: "text/csv" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "boussole-statistiques.csv"; a.click();
+  };
+}
+
+$("#f").onsubmit = e => { e.preventDefault(); load($("#k").value.trim()); };
+const k0 = saved(); if (k0) { $("#k").value = k0; load(k0); }
+</script>
+</body>
+</html>

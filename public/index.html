@@ -144,6 +144,11 @@ table{width:100%;border-collapse:collapse;font-size:16px;margin-top:8px}
 th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--papier2);vertical-align:top}
 th{font-variant:small-caps;color:var(--doux);font-weight:600}
 .val{display:inline-block;min-width:36px;text-align:center;font-weight:600;border-radius:10px;padding:0 6px;background:var(--papier)}
+.statsNote{font-size:13px;margin:4px 0 10px}.lienBtn{background:none;border:0;padding:0;color:var(--bleu);text-decoration:underline;cursor:pointer;font:inherit}
+.compteur{font-family:var(--titre);font-weight:700;color:var(--bleu);font-size:19px;margin:6px 0 2px}
+.hero .encore{font-size:14px;line-height:1.45;margin-top:2px;opacity:.9}
+footer .compteur{font-size:16px;display:block}
+[data-cnt][hidden]{display:none!important}
 .immob{font-size:14px;color:var(--doux);border:1px dashed var(--or);border-radius:10px;padding:6px 12px;margin:8px 0}.immob summary{cursor:pointer;font-style:italic}.immob ul{margin:6px 0;padding-inline-start:18px}
 .extreme{border-inline-start:5px solid var(--rouge);background:#fbeeee;padding:10px 14px;font-size:16px;margin:8px 0}
 .justice h4{font-family:var(--titre);font-size:20px;margin:16px 0 4px;color:var(--bleu)}
@@ -276,7 +281,7 @@ voicesReady();
 const QL = ax => (window.QT && QT[ax.id] && (QT[ax.id][st.lang] || (st.lang==="vls" && QT[ax.id].nl))) || (st.lang==="fr" ? ax.d.fr.q : st.lang==="en" ? ax.d.en.q : "");
 /* ---------- vues ---------- */
 function home(){
-  return `<div class="hero"><div><div class="devise">Liberté · Égalité · Fraternité</div><h1>${esc(T("title"))}</h1><p>${esc(T("tag"))}</p><p class="note">${esc(T("priv"))}</p></div>${JETON}</div>
+  return `<div class="hero"><div><div class="devise">Liberté · Égalité · Fraternité</div><h1>${esc(T("title"))}</h1><p>${esc(T("tag"))}</p><p class="note">${esc(T("priv"))}</p><p class="compteur" data-cnt></p><p class="note encore">${esc(T("again"))}</p></div>${JETON}</div>
   <div class="tuiles">
    ${[["quiz","m_quiz","m_quiz_d","une"],["impact","m_impact","m_impact_d",""],["cands","m_cands","m_cands_d",""],["method","m_method","m_method_d",""]]
      .map(([v,a,b,c])=>`<button class="tuile ${c}" data-go="${v}">${ICON[v]}<div><b>${esc(T(a))}</b><span>${esc(T(b))}</span></div></button>`).join("")}
@@ -343,15 +348,26 @@ function fiche(c, withAnswers){
    <p><b>${esc(T("parl"))} :</b> ${esc(D(c.parl))}${SRCL(c.parl.url)}</p>${justice(c)}`;
 }
 
+let COUNT=null;
+function showCount(){ document.querySelectorAll("[data-cnt]").forEach(el=>{ if(!COUNT){ el.hidden=true; return; } el.hidden=false;
+  let n; try{ n=COUNT.toLocaleString(st.lang==="vls"?"nl-BE":st.lang); }catch(e){ n=String(COUNT); } el.textContent=T("cnt").replace("{n}",n); }); }
+function loadCount(){ try{ fetch("/api/stats?public=1").then(r=>r.ok?r.json():null).then(j=>{ if(j&&typeof j.total==="number"){ COUNT=j.total; showCount(); } }).catch(()=>{}); }catch(e){} }
+function noStats(){ try{ return localStorage.getItem("boussoleNoStats")==="1"; }catch(e){ return false; } }
+function track(ev){ if(noStats()) return; try{ fetch("/api/stats",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(ev),keepalive:true}).catch(()=>{}); }catch(e){} }
+const STATS_TXT={on:{fr:"Statistiques anonymes : seules des réponses agrégées sont comptées, sans adresse IP, sans cookie ni identifiant.",en:"Anonymous statistics: only aggregated answers are counted, with no IP address, cookie or identifier."},
+ off:{fr:"Ne pas compter mes réponses",en:"Don't count my answers"},done:{fr:"Vos réponses ne seront plus comptées sur cet appareil.",en:"Your answers will no longer be counted on this device."}};
 function results(){
   const answered = AXES.filter(a => st.ans[a.id]!==undefined && st.ans[a.id]!==null).length;
   const ok = r => r.n >= Math.max(2, Math.ceil(answered*0.4));
   const res = compute().sort((a,b)=>(ok(b)-ok(a))||((b.pct??-1)-(a.pct??-1)));
+  if(!st.sent){ st.sent=true; const top=res.find(ok);
+    if(COUNT!==null&&!noStats()) COUNT++; track({type:"done",lang:st.lang,ans:Object.fromEntries(AXES.map(a=>[a.id,typeof st.ans[a.id]==="number"?st.ans[a.id]:null])),imp:st.imp,top:top?top.c.id:null}); }
   const ext = AXES.filter(a => Math.abs(st.ans[a.id]??0)===3 && CANDIDATES.filter(c=>c.pos[a.id]&&c.pos[a.id][0]!==null).length>=2);
   return `<div class="carte"><span class="etiq">${esc(T("m_quiz"))}</span><h2>${esc(T("res"))}</h2>
   ${ext.map(a=>{const d=D(a.d);return `<div class="extreme"><b>${esc(L(a.t)[0])}</b> — ${esc(T("extreme2"))} <i>${esc(st.ans[a.id]<0?d.xl:d.xr)}</i></div>`}).join("")}
   ${(()=>{const n0=AXES.filter(a=>st.ans[a.id]===0).length; if(answered<8||n0/answered<0.6) return ""; const I=window.IMMOBILISME;
     return `<details class="immob"><summary>${esc(D(I.sum))}</summary><p>${esc(D(I.intro))}</p><ul>${I.items.map(([x,u])=>`<li>${esc(D(x))}${SRCL(u)}</li>`).join("")}</ul><p>${esc(D(I.end))}</p></details>`;})()}
+  <p class="note statsNote">${esc(D(STATS_TXT.on))} ${noStats()?esc(D(STATS_TXT.done)):`<button class="lienBtn" id="nostats">${esc(D(STATS_TXT.off))}</button>`}</p>
   ${res.map((r,k)=>`<article class="cand"><div class="candTete"><div class="pion" aria-hidden="true">${esc(ini(r.c.name))}</div>
     <div><span class="rang">#${k+1}</span><h3 style="margin:0">${esc(r.c.name)}</h3><span class="note">${esc(r.c.party)}</span></div>
     <div class="score"><b>${ok(r)&&r.pct!==null?r.pct+" %":"—"}</b><span class="note">${esc(T("match"))}</span></div></div>
@@ -412,20 +428,21 @@ function impact(){
 /* ---------- rendu ---------- */
 function render(){
   $("#titre").textContent = T("title"); $("#tag").textContent = T("tag");
-  $("#pied").innerHTML = `${esc(T("disc"))}<br>${esc(T("priv"))}<br><span class="signature">By Tac</span>`;
+  $("#pied").innerHTML = `<span class="compteur" data-cnt></span>${esc(T("disc"))}<br>${esc(T("priv"))}<br><span class="signature">By Tac</span>`;
   let h;
   if (st.view==="home") h = home();
   else if (st.view==="quiz") h = st.step<0 ? quizIntro() : st.step<AXES.length ? question(st.step) : results();
   else if (st.view==="impact") h = impact();
   else if (st.view==="cands") h = cands();
   else h = method();
-  $("#app").innerHTML = h; bind();
+  $("#app").innerHTML = h; bind(); showCount();
   requestAnimationFrame(()=>document.querySelectorAll(".jauge i").forEach(i=>i.style.width=i.dataset.w+"%"));
 }
 function go(v){ stopSpeak(); st.view=v; if(v==="quiz"&&st.step>=AXES.length){} render(); scrollTo(0,0); }
 function bind(){
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
-  const g=$("#go"); if(g) g.onclick=()=>{shuffle(AXES);st.step=0;render();scrollTo(0,0);if(st.auto)speak(0);};
+  const ns=$("#nostats"); if(ns) ns.onclick=()=>{ try{localStorage.setItem("boussoleNoStats","1");}catch(e){} ns.replaceWith(document.createTextNode(D(STATS_TXT.done))); };
+  const g=$("#go"); if(g) g.onclick=()=>{shuffle(AXES);st.step=0;st.sent=false;track({type:"start",lang:st.lang});render();scrollTo(0,0);if(st.auto)speak(0);};
   document.querySelectorAll(".cran,.puce[data-v='null']").forEach(b=>b.onclick=()=>{ if(!b.classList.contains("who")&&!b.classList.contains("prof")){ st.ans[AXES[st.step].id]= b.dataset.v==="null"?null:+b.dataset.v; render(); }});
   const cu=$("#curseur"); if(cu){ let last=st.ans[AXES[st.step].id];
     const maj=()=>{ const val=+cu.value, ax=AXES[st.step];
@@ -451,7 +468,7 @@ sel.innerHTML=LANGS.map(([c,n])=>`<option value="${c}">${n}</option>`).join("");
 sel.onchange=()=>{st.lang=sel.value;document.documentElement.lang=st.lang==="vls"?"nl-BE":st.lang;document.documentElement.dir=st.lang==="ar"?"rtl":"ltr";render();};
 const pref=(navigator.language||"fr").toLowerCase(), guess=pref.startsWith("nl-be")?"vls":pref.slice(0,2);
 sel.value = "fr";
-shuffle(CANDIDATES); sel.onchange();
+shuffle(CANDIDATES); sel.onchange(); loadCount();
 }
 </script>
 </body>

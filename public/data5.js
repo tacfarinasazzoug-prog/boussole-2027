@@ -195,3 +195,39 @@ window.IMMOBILISME = {
  ],
  end:{fr:"Pour des résultats plus parlants, essayez de pencher, même « un peu », sur les sujets qui comptent le plus pour vous.",en:"For more telling results, try leaning, even \"slightly\", on the issues that matter most to you."}
 };
+
+// Compteur public et mention « répondre plusieurs fois »
+const CNT_T = {
+ fr:["{n} personnes ont déjà répondu à ce questionnaire","Vous pouvez répondre autant de fois que vous le souhaitez : vos résultats peuvent évoluer, car les programmes et les nouveaux candidats sont ajoutés au fil de la campagne, dès qu'ils sont annoncés."],
+ en:["{n} people have already taken this questionnaire","You can take it as many times as you like: your results may change, because programmes and new candidates are added throughout the campaign as soon as they are announced."],
+ es:["{n} personas ya han respondido a este cuestionario","Puede responder tantas veces como quiera: sus resultados pueden cambiar, porque los programas y los nuevos candidatos se añaden a lo largo de la campaña en cuanto se anuncian."],
+ de:["{n} Personen haben diesen Fragebogen bereits ausgefüllt","Sie können so oft antworten, wie Sie möchten: Ihre Ergebnisse können sich ändern, da Programme und neue Kandidaten im Laufe des Wahlkampfs ergänzt werden, sobald sie bekannt sind."],
+ pt:["{n} pessoas já responderam a este questionário","Pode responder quantas vezes quiser: os seus resultados podem mudar, porque os programas e os novos candidatos são acrescentados ao longo da campanha assim que são anunciados."],
+ pl:["Na ten kwestionariusz odpowiedziało już {n} osób","Możesz odpowiadać dowolnie wiele razy: wyniki mogą się zmieniać, bo programy i nowi kandydaci są dodawani w trakcie kampanii, gdy tylko zostaną ogłoszeni."],
+ it:["{n} persone hanno già risposto a questo questionario","Puoi rispondere tutte le volte che vuoi: i risultati possono cambiare, perché programmi e nuovi candidati vengono aggiunti durante la campagna appena vengono annunciati."],
+ el:["{n} άτομα έχουν ήδη απαντήσει σε αυτό το ερωτηματολόγιο","Μπορείτε να απαντήσετε όσες φορές θέλετε: τα αποτελέσματα μπορεί να αλλάξουν, καθώς προγράμματα και νέοι υποψήφιοι προστίθενται κατά τη διάρκεια της εκστρατείας μόλις ανακοινωθούν."],
+ ar:["أجاب {n} شخصًا على هذا الاستبيان حتى الآن","يمكنك الإجابة عدة مرات كما تشاء: قد تتغير نتائجك لأن البرامج والمرشحين الجدد يُضافون طوال الحملة فور الإعلان عنهم."],
+ sv:["{n} personer har redan svarat på enkäten","Du kan svara hur många gånger du vill: resultaten kan ändras, eftersom program och nya kandidater läggs till under kampanjen så snart de presenteras."],
+ fi:["{n} henkilöä on jo vastannut tähän kyselyyn","Voit vastata niin monta kertaa kuin haluat: tulokset voivat muuttua, koska ohjelmia ja uusia ehdokkaita lisätään kampanjan aikana heti kun ne julkistetaan."],
+ nl:["{n} mensen hebben deze vragenlijst al ingevuld","U kunt zo vaak antwoorden als u wilt: uw resultaten kunnen veranderen, omdat programma's en nieuwe kandidaten tijdens de campagne worden toegevoegd zodra ze bekend zijn."],
+ da:["{n} personer har allerede besvaret spørgeskemaet","Du kan svare så mange gange, du vil: dine resultater kan ændre sig, fordi programmer og nye kandidater tilføjes i løbet af kampagnen, så snart de offentliggøres."],
+ vls:["{n} mensen hebben deze vragenlijst al ingevuld","Ge kunt zo vaak antwoorden als ge wilt: uw resultaten kunnen veranderen, omdat programma's en nieuwe kandidaten tijdens de campagne worden toegevoegd zodra ze bekend zijn."]
+};
+for (const [l,[a,b]] of Object.entries(CNT_T)) if (window.UI[l]) { window.UI[l].cnt=a; window.UI[l].again=b; }
+const PRIV_T = {
+ fr:"Statistiques anonymes uniquement : ni adresse IP, ni cookie, ni réponse individuelle conservés.",
+ en:"Anonymous statistics only: no IP address, cookie or individual answer is kept.",
+ es:"Solo estadísticas anónimas: no se guarda ninguna dirección IP, cookie ni respuesta individual.",
+ de:"Nur anonyme Statistiken: keine IP-Adresse, keine Cookies, keine Einzelantworten werden gespeichert.",
+ pt:"Apenas estatísticas anónimas: não se guarda endereço IP, cookie nem resposta individual.",
+ pl:"Tylko anonimowe statystyki: nie zapisujemy adresu IP, plików cookie ani pojedynczych odpowiedzi.",
+ it:"Solo statistiche anonime: nessun indirizzo IP, cookie o risposta individuale viene conservato.",
+ el:"Μόνο ανώνυμα στατιστικά: δεν αποθηκεύεται διεύθυνση IP, cookie ή μεμονωμένη απάντηση.",
+ ar:"إحصاءات مجهولة فقط: لا يُحفظ أي عنوان IP أو ملف تعريف ارتباط أو إجابة فردية.",
+ sv:"Endast anonym statistik: ingen IP-adress, cookie eller enskilt svar sparas.",
+ fi:"Vain nimetöntä tilastointia: IP-osoitetta, evästeitä tai yksittäisiä vastauksia ei tallenneta.",
+ nl:"Alleen anonieme statistieken: geen IP-adres, cookie of individueel antwoord wordt bewaard.",
+ da:"Kun anonyme statistikker: ingen IP-adresse, cookie eller individuelle svar gemmes.",
+ vls:"Alleen anonieme statistieken: geen IP-adres, cookie of individueel antwoord wordt bewaard."
+};
+for (const [l,v] of Object.entries(PRIV_T)) if (window.UI[l]) window.UI[l].priv=v;
