@@ -350,7 +350,7 @@ const OPTS = {
  hou:["loc","prop","primo"].map(k=>[k,"h_"+k]),
  kids:[[0,"0"],[1,"1"],[2,"2"],[3,"3+"]],
  nat:[["oui","nat_yes"],["non","nat_no"]],
- min:[["vis","min_vis"],["rel","min_rel"],["hand","min_hand"],["lgbt","min_lgbt"]]
+ min:[["vis","min_vis"],["rel","min_rel"],["hand","min_hand"],["lgbt","min_lgbt"],["fem","min_fem"]]
 };
 function impact(){
   const champ = (key,label,large) => `<div class="champ ${large?"large":""}"><label>${esc(T(label))}${key==="inc"?` <span class="note">(${esc(T("perMonth"))})</span>`:""}</label><div class="puces">${OPTS[key].map(([v,txt])=>

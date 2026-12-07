@@ -46,7 +46,17 @@ const SRC = {
  lpRet:"https://lessentieldeleco.fr/8209-bardella-le-pen-la-rupture-est-consommee/",
  lpEco:"https://www.moneyvox.fr/impot/actualites/110673/140-milliards-economies-ce-quil-faut-retenir-de-intervention-de-marine-le-pen",
  lpCli:"https://www.lagazettefrance.fr/article/140-milliards-d-economies-ce-qu-il-faut-retenir-de-l-intervention-de-marine-le-pen",
- lpVoile:"https://telquel.ma/instant-t/2026/09/01/france-lextreme-droite-critiquee-pour-vouloir-a-nouveau-interdire-le-voile_2005098/"
+ lpVoile:"https://telquel.ma/instant-t/2026/09/01/france-lextreme-droite-critiquee-pour-vouloir-a-nouveau-interdire-le-voile_2005098/",
+ lpHlm:"https://lcp.fr/actualites/reserver-les-logements-hlm-aux-francais-la-proposition-de-marine-le-pen-provoque-une",
+ lpLog:"https://www.batiweb.com/actualites/legislation/marine-le-pen-propositions-logement-2027-49281",
+ lpPma:"https://www.publicsenat.fr/actualites/politique/marine-le-pen-opposee-a-la-pma-pour-toutes-les-femmes-75288",
+ lpMar:"https://lcp.fr/actualites/permis-gratuit-apl-climatisation-des-ecoles-marine-le-pen-passe-son-brevet-presidentiel",
+ lpIvg:"https://lcp.fr/actualites/apres-le-vote-du-congres-la-france-devient-le-premier-pays-au-monde-a-inscrire-l-ivg",
+ lp14:"https://www.europe1.fr/node/14875",
+ retPma:"https://www.publicsenat.fr/actualites/politique/pma-gerard-larcher-se-dit-assez-ouvert-145022",
+ retMar:"https://www.senat.fr/cra/s20130405/s20130405.pdf",
+ retIvg:"https://www.publicsenat.fr/actualites/parlementaire/ivg-dans-la-constitution-dans-les-couloirs-de-versailles-les-parlementaires-unis-le-temps-dun-vote-historique",
+ melPma:"https://melenchon2027.fr/?p=13355"
 };
 const working = p => ["sal","fonc","ind","cho","rsa"].includes(p.st) || (p.st==="etu");
 const notRetired = p => p.st !== "ret";
@@ -152,13 +162,16 @@ nl:["Minderheden (optioneel, meerdere keuzes)","Zichtbare minderheid","Hoofddoek
 da:["Minoriteter (valgfrit, flere valg)","Synlig minoritet","Tørklæde eller synligt religiøst symbol","Handicap (dig eller en pårørende)","LGBT+-person","Minoriteter & diskrimination","Intet offentliggjort forslag fra denne kandidat vedrører specifikt denne situation.","Oplysningerne bliver på din enhed og bruges kun til at vise de forslag, der vedrører dig."],
 vls:["Minderheden (optioneel, meerdere keuzes)","Zichtbare minderheid","Hoofddoek of zichtbaar religieus teken","Handicap (u of een naaste)","LGBT+-persoon","Minderheden & discriminatie","Geen enkele gepubliceerde maatregel van deze kandidaat betreft specifiek deze situatie.","Deze gegevens blijven op uw toestel en dienen enkel om de maatregelen te tonen die u aanbelangen."]};
 for (const [l, arr] of Object.entries(UI4_RAW)) { UI4_KEYS.forEach((k, i) => window.UI[l][k] = arr[i]); }
+const MIN_FEM={fr:"Femme (droits reproductifs, IVG)",en:"Woman (reproductive rights, abortion)",es:"Mujer (derechos reproductivos, aborto)",de:"Frau (reproduktive Rechte, Abtreibung)",pt:"Mulher (direitos reprodutivos, aborto)",pl:"Kobieta (prawa reprodukcyjne, aborcja)",it:"Donna (diritti riproduttivi, aborto)",el:"Γυναίκα (αναπαραγωγικά δικαιώματα, άμβλωση)",ar:"امرأة (الحقوق الإنجابية، الإجهاض)",sv:"Kvinna (reproduktiva rättigheter, abort)",fi:"Nainen (lisääntymisoikeudet, abortti)",nl:"Vrouw (reproductieve rechten, abortus)",da:"Kvinde (reproduktive rettigheder, abort)",vls:"Vrouw (reproductieve rechten, abortus)"};
+for (const [l,v] of Object.entries(MIN_FEM)) window.UI[l].min_fem=v;
 
 // Règles « minorités » : p.min = tableau parmi vis | rel | hand | lgbt ; p.nat = oui | non
 const has = (p,k) => (p.min||[]).includes(k);
 const MIN = {
  melenchon: p => [
   (has(p,"vis")||has(p,"rel")) && ["min",1,t("Plan de 1 Md€ contre l'islamophobie, l'antisémitisme et toutes les formes de racisme ; certificat de lutte contre les discriminations pour les élèves policiers.","€1bn plan against Islamophobia, antisemitism and all racism; anti-discrimination certificate for police trainees."),SRC.mel],
-  has(p,"rel") && ["min",1,t("Protection policière renforcée des lieux de culte quand c'est nécessaire.","Stronger police protection of places of worship where needed."),SRC.mel]
+  has(p,"rel") && ["min",1,t("Protection policière renforcée des lieux de culte quand c'est nécessaire.","Stronger police protection of places of worship where needed."),SRC.mel],
+  has(p,"lgbt") && ["min",1,t("PMA remboursée et ouverte aussi aux personnes trans (programme 2027).","Reimbursed IVF/ART also open to trans people (2027 programme)."),SRC.melPma]
  ],
  glucksmann: p => [
   p.nat==="non" && ["min",0,t("Convention citoyenne tirée au sort sur l'immigration, dont les propositions seraient votées par le Parlement.","Citizens' convention drawn by lot on immigration, its proposals to be voted by Parliament."),SRC.glu]
@@ -168,10 +181,16 @@ const MIN = {
   p.nat==="non" && ["min",-1,t("Quotas d'immigration, division par deux des titres de séjour, moratoire sur le regroupement familial.","Immigration quotas, residence permits halved, moratorium on family reunification."),SRC.phi]
  ],
  retailleau: p => [
-  p.nat==="non" && ["min",-1,t("10 Md€ d'économies liées à l'immigration (mesures non détaillées).","€10bn of immigration-related savings (measures not detailed)."),SRC.ret]
+  p.nat==="non" && ["min",-1,t("10 Md€ d'économies liées à l'immigration (mesures non détaillées).","€10bn of immigration-related savings (measures not detailed)."),SRC.ret],
+  has(p,"lgbt") && ["min",-1,t("Opposé à la PMA pour les couples de femmes et les femmes seules (2019) ; a porté en 2013 au Sénat une motion de référendum contre le mariage pour tous. Pas de mesure d'abrogation annoncée pour 2027.","Opposed IVF for lesbian couples and single women (2019); in 2013 led a Senate motion for a referendum against same-sex marriage. No repeal announced for 2027."),SRC.retPma],
+  has(p,"fem") && ["min",-1,t("A voté contre l'inscription de la liberté de recourir à l'IVG dans la Constitution (Congrès, 4 mars 2024).","Voted against enshrining the freedom to have an abortion in the Constitution (Congress, 4 March 2024)."),SRC.retIvg]
  ],
  lepen: p => [
+  ["min",p.nat==="non"?-1:0,t("Préférence nationale : priorité aux Français pour les logements sociaux (HLM) et APL réservées aux Français (propositions 2026). "+(p.nat==="non"?"Vous en seriez exclu·e ou passeriez après.":"En tant que Français·e, vous seriez prioritaire ; les résidents étrangers passeraient après."),"National preference: priority for French citizens in social housing and housing benefit (APL) reserved to French citizens (2026 proposals). "+(p.nat==="non"?"You would be excluded or placed behind.":"As a French citizen you would have priority; foreign residents would come after.")),SRC.lpHlm],
   has(p,"rel") && ["min",-1,t("Projet de référendum pour interdire le voile dans l'espace public.","Planned referendum to ban the headscarf in public spaces."),SRC.lpVoile],
+  has(p,"lgbt") && ["min",-1,t("Opposée à la PMA pour les couples de femmes et les femmes seules ; opposée à la GPA.","Opposed to IVF for lesbian couples and single women; opposed to surrogacy."),SRC.lpPma],
+  has(p,"lgbt") && ["min",0,t("Mariage pour tous : promettait de l'abroger en 2013, dit en novembre 2026 avoir changé d'avis et ne plus vouloir y toucher.","Same-sex marriage: promised to repeal it in 2013; said in November 2026 she had changed her mind and would leave it in place."),SRC.lpMar],
+  has(p,"fem") && ["min",0,t("IVG : a voté pour son inscription dans la Constitution (Congrès, 4 mars 2024) ; s'était opposée en 2022 à l'allongement du délai de 12 à 14 semaines. Pas de projet d'interdiction.","Abortion: voted to enshrine it in the Constitution (Congress, 4 March 2024); had opposed extending the limit from 12 to 14 weeks in 2022. No plan to ban it."),SRC.lpIvg],
   p.nat==="non" && ["min",-1,t("Référendum sur l'immigration, fin du regroupement familial, régularisation et naturalisation rendues impossibles pour les personnes en situation irrégulière (programme 2022).","Referendum on immigration, end of family reunification, no regularisation or naturalisation for undocumented people (2022 programme)."),SRC.lp22]
  ]
 };
