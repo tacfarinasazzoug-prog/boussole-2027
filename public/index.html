@@ -202,6 +202,7 @@ footer{max-width:980px;margin:0 auto;padding:4px 16px 30px;text-align:center;fon
 <script src="data3.js"></script>
 <script src="data4.js"></script>
 <script src="data5.js"></script>
+<script src="data6.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -282,7 +283,7 @@ voicesReady();
 const QL = ax => (window.QT && QT[ax.id] && (QT[ax.id][st.lang] || (st.lang==="vls" && QT[ax.id].nl))) || (st.lang==="fr" ? ax.d.fr.q : st.lang==="en" ? ax.d.en.q : "");
 /* ---------- vues ---------- */
 function home(){
-  return `<div class="hero"><div><div class="devise">Liberté · Égalité · Fraternité</div><h1>${esc(T("title"))}</h1><p>${esc(T("tag"))}</p><p class="compteur" data-cnt></p><p class="note encore">${esc(T("again"))}</p></div>${JETON}</div>
+  return `<div class="hero"><div><div class="devise">Liberté · Égalité · Fraternité</div><h1>${esc(T("title"))}</h1><p>${esc(T("tag"))}</p><p class="note encore">${esc(T("again"))}</p></div>${JETON}</div>
   <div class="tuiles">
    ${[["quiz","m_quiz","m_quiz_d","une"],["impact","m_impact","m_impact_d",""],["cands","m_cands","m_cands_d",""],["method","m_method","m_method_d",""]]
      .map(([v,a,b,c])=>`<button class="tuile ${c}" data-go="${v}">${ICON[v]}<div><b>${esc(T(a))}</b><span>${esc(T(b))}</span></div></button>`).join("")}
