@@ -58,6 +58,8 @@ button{background:var(--bleu);color:var(--blanc);border:0;cursor:pointer}
 <script src="data3.js"></script>
 <script src="data4.js"></script>
 <script src="data5.js"></script>
+<script src="data6.js"></script>
+<script src="data7.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -71,13 +73,30 @@ const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
 function store(k){ try{ $("#mem").checked ? localStorage.setItem("bStatsKey", k) : (localStorage.removeItem("bStatsKey"), sessionStorage.setItem("bStatsKey", k)); }catch(e){} }
 function saved(){ try{ return localStorage.getItem("bStatsKey") || sessionStorage.getItem("bStatsKey"); }catch(e){ return null; } }
 
+async function modCm(k){
+  let box = $("#modc"); if (!box) { box = document.createElement("div"); box.id = "modc"; $("#out").after(box); }
+  box.innerHTML = '<h2>Commentaires publiés</h2><div class="carte"><p class="note">Chargement…</p></div>';
+  try{
+    const r = await fetch("/api/comments", { cache: "no-store" }); const j = await r.json();
+    const it = j.items || [];
+    box.innerHTML = `<h2>Commentaires publiés (${it.length})</h2><div class="carte"><p class="note">Visibles par tous dès leur envoi. Supprimez ceux qui sont injurieux, haineux, diffamatoires, contiennent des données personnelles ou de fausses informations manifestes. Une suppression peut mettre jusqu'à une minute à disparaître du site (cache).</p>` +
+      (it.length ? it.map(c => `<div class="axe" style="grid-template-columns:1fr auto"><span><b>${esc(c.name||"Anonyme")}</b> <span class="note">${esc(new Date(c.t).toLocaleString("fr-FR"))} · ${esc(c.lang)}</span><br>${esc(c.text)}</span><button type="button" data-del="${esc(c.id)}">Supprimer</button></div>`).join("") : '<p class="note">Aucun commentaire.</p>') + '</div>';
+    box.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+      if (!confirm("Supprimer définitivement ce commentaire ?")) return;
+      b.disabled = true;
+      const d = await fetch("/api/comments?id=" + encodeURIComponent(b.dataset.del), { method: "DELETE", headers: { authorization: "Bearer " + k } });
+      if (d.ok) b.closest(".axe").remove(); else { b.disabled = false; alert("Échec de la suppression (" + d.status + ")"); }
+    });
+  }catch(e){ box.innerHTML = '<h2>Commentaires publiés</h2><div class="carte"><p class="err">Impossible de charger les commentaires.</p></div>'; }
+}
+
 async function load(k){
   $("#msg").textContent = "Chargement…"; $("#msg").className = "note";
   try{
     const r = await fetch("/api/stats", { headers: { authorization: "Bearer " + k }, cache: "no-store" });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { $("#msg").textContent = j.error || ("Erreur " + r.status); $("#msg").className = "err"; return; }
-    store(k); $("#msg").textContent = "Mis à jour : " + new Date(j.generated).toLocaleString("fr-FR"); draw(j.days);
+    store(k); $("#msg").textContent = "Mis à jour : " + new Date(j.generated).toLocaleString("fr-FR"); draw(j.days); modCm(k);
   }catch(e){ $("#msg").textContent = "Impossible de joindre le serveur."; $("#msg").className = "err"; }
 }
 

@@ -150,6 +150,18 @@ th{font-variant:small-caps;color:var(--doux);font-weight:600}
 footer .privee{font-size:12.5px;opacity:.75}
 footer .compteur{font-size:16px;display:block}
 [data-cnt][hidden]{display:none!important}
+.tuile.large{grid-column:1/-1}
+.avert .info{display:inline-block;margin-top:6px;font-size:.92em;opacity:.9}
+.cmForm{display:grid;gap:10px;margin:14px 0 22px}
+.cmForm input,.cmForm textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--or);border-radius:8px;background:#fffdf6;color:#1f1a14;width:100%;box-sizing:border-box}
+.cmForm textarea{min-height:110px;resize:vertical}
+.cmForm .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.cmMsg{min-height:1.2em;font-size:14px}
+.cmListe{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.cmListe li{background:#fffdf6;border:1px solid var(--papier2,#e8dcc0);border-radius:10px;padding:12px 14px}
+.cmListe .qui{font-weight:700;color:var(--bleu)} .cmListe .quand{font-size:13px;color:var(--doux);margin-inline-start:8px}
+.cmListe p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+footer .lienCm{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .immob{font-size:14px;color:var(--doux);border:1px dashed var(--or);border-radius:10px;padding:6px 12px;margin:8px 0}.immob summary{cursor:pointer;font-style:italic}.immob ul{margin:6px 0;padding-inline-start:18px}
 .extreme{border-inline-start:5px solid var(--rouge);background:#fbeeee;padding:10px 14px;font-size:16px;margin:8px 0}
 .justice h4{font-family:var(--titre);font-size:20px;margin:16px 0 4px;color:var(--bleu)}
@@ -204,6 +216,7 @@ footer{max-width:980px;margin:0 auto;padding:4px 16px 30px;text-align:center;fon
 <script src="data5.js"></script>
 <script src="data6.js"></script>
 <script src="data7.js"></script>
+<script src="data8.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -220,6 +233,7 @@ const ICON = {
  quiz:`<svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="33" fill="#fffdf6" stroke="#b08a2e" stroke-width="2"/><path d="M36 6 L41 31 L66 36 L41 41 L36 66 L31 41 L6 36 L31 31Z" fill="#14245a"/><path d="M36 6 L41 31 L36 36Z M66 36 L41 41 L36 36Z M36 66 L31 41 L36 36Z M6 36 L31 31 L36 36Z" fill="#c1272d"/><circle cx="36" cy="36" r="4" fill="#e3c06a"/></svg>`,
  impact:`<svg viewBox="0 0 72 72"><path d="M36 10v50M20 62h32" stroke="#14245a" stroke-width="4" stroke-linecap="round"/><path d="M12 22h48" stroke="#b08a2e" stroke-width="3" stroke-linecap="round"/><circle cx="36" cy="10" r="4" fill="#c1272d"/><path d="M12 22 L4 40h16Z M60 22 L52 40h16Z" fill="none" stroke="#14245a" stroke-width="2"/><path d="M4 40a8 4 0 0 0 16 0Z" fill="#14245a"/><path d="M52 40a8 4 0 0 0 16 0Z" fill="#c1272d"/><circle cx="12" cy="35" r="3.5" fill="#e3c06a"/><circle cx="60" cy="34" r="3.5" fill="#e3c06a"/><circle cx="56" cy="35" r="3" fill="#e3c06a"/></svg>`,
  cands:`<svg viewBox="0 0 72 72"><path d="M14 12h40a6 6 0 0 1 0 12H14Z M14 24h36v38H14Z" fill="#fffdf6" stroke="#b08a2e" stroke-width="2"/><path d="M20 32h24M20 40h24M20 48h16" stroke="#6b5d47" stroke-width="2"/><circle cx="50" cy="52" r="13" fill="#14245a"/><circle cx="50" cy="52" r="9" fill="#fffdf6"/><circle cx="50" cy="52" r="5" fill="#c1272d"/><path d="M44 63l-3 8 5-3 4 4 0-8M56 63l3 8-5-3-4 4" fill="#c1272d"/></svg>`,
+ comm:`<svg viewBox="0 0 72 72"><path d="M10 14h44a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6H30l-12 10v-10h-8a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6Z" fill="#fffdf6" stroke="#b08a2e" stroke-width="2"/><path d="M18 26h30M18 34h30M18 42h18" stroke="#14245a" stroke-width="3" stroke-linecap="round"/><circle cx="58" cy="54" r="7" fill="#c1272d"/></svg>`,
  method:`<svg viewBox="0 0 72 72"><path d="M54 8 C38 18 28 34 24 52 L29 53 C33 36 43 22 58 12Z" fill="#14245a"/><path d="M54 8 L26 52" stroke="#e3c06a" stroke-width="1.2"/><circle cx="44" cy="46" r="13" fill="rgba(255,253,246,.8)" stroke="#c1272d" stroke-width="4"/><path d="M53 55 L64 66" stroke="#b08a2e" stroke-width="6" stroke-linecap="round"/><path d="M18 60h22" stroke="#6b5d47" stroke-width="2"/></svg>`
 };
 const JETON = `<svg class="jeton" viewBox="0 0 260 260" aria-hidden="true">
@@ -288,8 +302,9 @@ function home(){
   <div class="tuiles">
    ${[["quiz","m_quiz","m_quiz_d","une"],["impact","m_impact","m_impact_d",""],["cands","m_cands","m_cands_d",""],["method","m_method","m_method_d",""]]
      .map(([v,a,b,c])=>`<button class="tuile ${c}" data-go="${v}">${ICON[v]}<div><b>${esc(T(a))}</b><span>${esc(T(b))}</span></div></button>`).join("")}
+   <button class="tuile large" data-go="comm">${ICON.comm}<div><b>${esc(CM(0))}</b><span>${esc(CM(1))}</span></div></button>
   </div>
-  <div class="avert">${esc(T("proto"))}</div>`;
+  <div class="avert">${esc(T("proto"))}<br><span class="info">${esc(INFO())}</span></div>`;
 }
 
 function quizIntro(){
@@ -367,6 +382,7 @@ function results(){
     if(COUNT!==null&&!noStats()) COUNT++; track({type:"done",lang:st.lang,ans:Object.fromEntries(AXES.map(a=>[a.id,typeof st.ans[a.id]==="number"?st.ans[a.id]:null])),imp:st.imp,top:top?top.c.id:null}); }
   const ext = AXES.filter(a => Math.abs(st.ans[a.id]??0)===3 && CANDIDATES.filter(c=>c.pos[a.id]&&c.pos[a.id][0]!==null).length>=2);
   return `<div class="carte"><span class="etiq">${esc(T("m_quiz"))}</span><h2>${esc(T("res"))}</h2>
+  <p class="note">${esc(INFO())}</p>
   ${ext.map(a=>{const d=D(a.d);return `<div class="extreme"><b>${esc(L(a.t)[0])}</b> — ${esc(T("extreme2"))} <i>${esc(st.ans[a.id]<0?d.xl:d.xr)}</i></div>`}).join("")}
   ${(()=>{const n0=AXES.filter(a=>st.ans[a.id]===0).length; if(answered<8||n0/answered<0.6) return ""; const I=window.IMMOBILISME;
     return `<details class="immob"><summary>${esc(D(I.sum))}</summary><p>${esc(D(I.intro))}</p><ul>${I.items.map(([x,u])=>`<li>${esc(D(x))}${SRCL(u)}</li>`).join("")}</ul><p>${esc(D(I.end))}</p></details>`;})()}
@@ -382,12 +398,32 @@ function results(){
 }
 
 function cands(){
-  return `<div class="carte"><span class="etiq">${esc(T("m_cands"))}</span><h2>${esc(T("m_cands_d"))}</h2><p class="note">${esc(T("proto"))}</p>
+  return `<div class="carte"><span class="etiq">${esc(T("m_cands"))}</span><h2>${esc(T("m_cands_d"))}</h2><p class="note">${esc(T("proto"))}</p><p class="note">${esc(INFO())}</p>
   ${CANDIDATES.map(c=>`<article class="cand"><div class="candTete"><div class="pion" aria-hidden="true">${esc(ini(c.name))}</div>
    <div><h3 style="margin:0">${esc(c.name)}</h3><span class="note">${esc(c.party)}</span></div></div>
    <details><summary>${esc(T("details"))}</summary>${fiche(c,false)}</details></article>`).join("")}
   <div class="ligneBtn"><button class="btn sec" data-go="home">‹ ${esc(T("back"))}</button></div></div>`;
 }
+
+const INFO = () => ((window.INFO_T||{})[st.lang] || (window.INFO_T||{}).fr || "");
+const CM = i => ((window.CM_T||{})[st.lang] || (window.CM_T||{}).fr || [])[i] || "";
+let CMS = null;
+function comm(){
+  const liste = CMS===null ? `<p class="note">…</p>` : CMS.length ? `<ul class="cmListe">${CMS.map(c=>{ let d=""; try{ d=new Date(c.t).toLocaleString(st.lang==="vls"?"nl-BE":st.lang,{dateStyle:"medium",timeStyle:"short"}); }catch(e){ d=c.t; }
+    return `<li><span class="qui">${esc(c.name||CM(12))}</span><span class="quand">${esc(d)}</span><p>${esc(c.text)}</p></li>`; }).join("")}</ul>` : `<p class="note">${esc(CM(8))}</p>`;
+  return `<div class="carte"><span class="etiq">${esc(CM(0))}</span><h2>${esc(CM(1))}</h2><p class="note">${esc(CM(2))}</p>
+  <form class="cmForm" id="cmForm" autocomplete="off">
+   <label class="hp" aria-hidden="true">Site <input name="site" tabindex="-1" autocomplete="off"></label>
+   <input id="cmNom" maxlength="40" placeholder="${esc(CM(3))}" aria-label="${esc(CM(3))}">
+   <textarea id="cmTxt" maxlength="1000" required minlength="3" placeholder="${esc(CM(4))}" aria-label="${esc(CM(4))}"></textarea>
+   <div class="ligneBtn" style="margin:0"><button class="btn" type="submit">${esc(CM(5))}</button></div>
+   <p class="cmMsg" id="cmMsg" role="status"></p>
+  </form>
+  ${liste}
+  <div class="ligneBtn"><button class="btn sec" data-go="home">‹ ${esc(T("back"))}</button></div></div>`;
+}
+function loadComments(){ try{ fetch("/api/comments").then(r=>r.ok?r.json():{items:[]}).then(j=>{ CMS=j.items||[]; if(st.view==="comm") render(); }).catch(()=>{ CMS=[]; if(st.view==="comm") render(); }); }catch(e){ CMS=[]; } }
+let CM_OPEN = 0;
 
 function method(){
   return `<div class="carte"><span class="etiq">${esc(T("m_method"))}</span><h2>${esc(T("m_method_d"))}</h2>${st.lang==="fr"?METHOD.fr:METHOD.en}
@@ -431,17 +467,18 @@ function impact(){
 /* ---------- rendu ---------- */
 function render(){
   $("#titre").textContent = T("title"); $("#tag").textContent = T("tag");
-  $("#pied").innerHTML = `<span class="compteur" data-cnt></span>${esc(T("disc"))}<br><span class="privee">${esc(T("priv"))}</span><br><span class="signature">By Tac</span>`;
+  $("#pied").innerHTML = `<span class="compteur" data-cnt></span>${esc(T("disc"))}<br><span class="privee">${esc(T("priv"))}</span><br><button class="lienCm" data-go="comm">${esc(CM(0))}</button><br><span class="signature">By Tac</span>`;
   let h;
   if (st.view==="home") h = home();
   else if (st.view==="quiz") h = st.step<0 ? quizIntro() : st.step<AXES.length ? question(st.step) : results();
   else if (st.view==="impact") h = impact();
   else if (st.view==="cands") h = cands();
+  else if (st.view==="comm") h = comm();
   else h = method();
   $("#app").innerHTML = h; bind(); showCount();
   requestAnimationFrame(()=>document.querySelectorAll(".jauge i").forEach(i=>i.style.width=i.dataset.w+"%"));
 }
-function go(v){ stopSpeak(); st.view=v; if(v==="quiz"&&st.step>=AXES.length){} render(); scrollTo(0,0); }
+function go(v){ stopSpeak(); st.view=v; if(v==="comm"){ CM_OPEN=Date.now(); loadComments(); } if(v==="quiz"&&st.step>=AXES.length){} render(); scrollTo(0,0); }
 function bind(){
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
   const ns=$("#nostats"); if(ns) ns.onclick=()=>{ try{localStorage.setItem("boussoleNoStats","1");}catch(e){} ns.replaceWith(document.createTextNode(D(STATS_TXT.done))); };
@@ -463,6 +500,15 @@ function bind(){
   const a=$("#again"); if(a) a.onclick=()=>{st.step=-1;st.ans={};st.imp={};shuffle(CANDIDATES);shuffle(AXES);render();scrollTo(0,0);};
   document.querySelectorAll(".puce.prof").forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v; if(k==="min"){const a=st.prof.min;st.prof.min=a.includes(v)?a.filter(x=>x!==v):a.concat(v);} else st.prof[k]=/^\d+$/.test(v)?+v:v; render();});
   document.querySelectorAll(".puce.who").forEach(b=>b.onclick=()=>{st.who=b.dataset.v;render();});
+  const cf=$("#cmForm"); if(cf) cf.onsubmit=e=>{ e.preventDefault(); const m=$("#cmMsg"), b=cf.querySelector("button[type=submit]");
+    const body={ name:$("#cmNom").value, text:$("#cmTxt").value, lang:st.lang, hp:cf.querySelector("[name=site]").value, ms:Date.now()-CM_OPEN };
+    b.disabled=true; m.textContent="…";
+    fetch("/api/comments",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)})
+     .then(r=>r.json().catch(()=>({})).then(j=>({ok:r.ok,j})))
+     .then(({ok,j})=>{ b.disabled=false;
+       if(ok&&j.ok){ if(j.item){ CMS=[j.item].concat(CMS||[]); } render(); const mm=$("#cmMsg"); if(mm) mm.textContent=CM(6); }
+       else m.textContent = j.e==="fast"?CM(9) : j.e==="link"?CM(10) : j.e==="rate"?CM(11) : CM(7); })
+     .catch(()=>{ b.disabled=false; m.textContent=CM(7); }); };
   const vo=$("#voir"); if(vo) vo.onclick=()=>{st.shown=true;render();const s=$("#sortie");if(s&&s.scrollIntoView)s.scrollIntoView({behavior:"smooth"});};
 }
 $("#logo").onclick=()=>go("home");
