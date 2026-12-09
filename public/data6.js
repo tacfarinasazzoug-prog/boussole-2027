@@ -1,4 +1,4 @@
-// Boussole 2027 — Jean Lassalle (candidature envisagée ; programme 2022 en attendant celui de 2027)
+// Boussole 2027 — Jean Lassalle (candidat déclaré en décembre 2026 ; programme 2022 en attendant celui de 2027)
 (function(){
 const LAS = "https://www.macommune.info/wp-content/uploads/2022/04/candidat-05-jean-lassalle-declaration.pdf";
 const LAS_ST = "https://www.pleinchamp.com/actualite/jean-lassalle-agriculteurs-reprenez-vos-reves.-parce-que-les-reves-ca-permet-de-sortir-du-cauchemar";
@@ -8,7 +8,7 @@ window.PARTIES.res = {name:"Résistons !",items:[PENDING5]};
 
 window.CANDIDATES.push(
 { id:"lassalle", name:"Jean Lassalle", party:"Résistons !", partyId:"res",
-  status:{fr:"Candidature envisagée, non déclarée : cagnotte lancée en juillet 2026 (objectif 100 000 €) pour décider. Parrainages à obtenir avant le 12 mars 2027.",en:"Candidacy under consideration, not declared: crowdfunding launched in July 2026 (target €100,000) before deciding. Sponsorships due by 12 March 2027.",url:LAS_ST},
+  status:{fr:"Candidat déclaré : il a officialisé sa candidature sur le plateau de « La Revue de presse » (Paris Première, décembre 2026), après une cagnotte lancée en juillet 2026. Parrainages à obtenir avant le 12 mars 2027.",en:"Declared candidate: he made his candidacy official on Paris Première's \"La Revue de presse\" (December 2026), after a crowdfunding drive launched in July 2026. Sponsorships due by 12 March 2027.",url:"https://www.facebook.com/parispremiere/videos/2213667289500308/"},
   prog:{fr:"Profession de foi 2022, en attendant un programme 2027",en:"2022 manifesto, pending a 2027 programme",year:2022,url:LAS},
   parl:{fr:"Député des Pyrénées-Atlantiques de 2002 à 2022",en:"MP for Pyrénées-Atlantiques from 2002 to 2022",url:WK("Jean Lassalle")},
   conv:[], ongoing:[], fc:{count:null,links:FC5("Jean Lassalle")},
